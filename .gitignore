@@ -5,3 +5,4 @@
 .DS_Store
 *.mp4
 *.gif
+!static/*.mp4
