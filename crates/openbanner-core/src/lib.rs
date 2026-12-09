@@ -1,4 +1,4 @@
-//! Core 2D-to-3D logo extrusion, studio liquid-chrome software rasterizer,
+//! Core 2D-to-3D logo extrusion, studio material software rasterizer,
 //! hand overlay compositing, and animated GIF export for OpenBanner.
 
 pub mod compositor;
@@ -57,7 +57,10 @@ impl BannerScene {
         let rgba = load_logo_rgba(bytes)?;
         self.logo_rgba = Some(rgba);
         self.rebuild_mesh()?;
-        if self.config.material == crate::scene::MaterialPreset::CustomChrome
+        if matches!(
+            self.config.material,
+            crate::scene::MaterialPreset::GlossyPlastic | crate::scene::MaterialPreset::CustomChrome
+        )
             && let Some(dom) = self.dominant_logo_color()
         {
             self.config.custom_color = dom;
@@ -233,7 +236,7 @@ mod tests {
     fn default_material_matches_logo_color() {
         let mut scene = BannerScene::default();
         scene.set_logo_bytes(TEST_RING_SVG).expect("load svg");
-        assert_eq!(scene.config.material, MaterialPreset::CustomChrome);
+        assert_eq!(scene.config.material, MaterialPreset::GlossyPlastic);
         assert_eq!(scene.config.custom_color, [255, 51, 102]);
     }
 

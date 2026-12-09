@@ -47,6 +47,7 @@ const MATERIAL_OPTIONS: {
   label: string;
   swatch: string;
 }[] = [
+  { value: "glossy_plastic", label: "Glossy plastic", swatch: "plastic" },
   { value: "liquid_chrome", label: "Silver chrome", swatch: "chrome" },
   { value: "gold", label: "24K gold", swatch: "gold" },
   { value: "rose_gold", label: "Rose gold", swatch: "rose-gold" },

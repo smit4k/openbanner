@@ -103,7 +103,10 @@ export default function App() {
         const sampleBytes = new TextEncoder().encode(SAMPLE_LOGOS[0].svg);
         engine.set_logo(sampleBytes);
         const matched = engine.dominant_color_hex() ?? null;
-        if (matched && defaults.material === "custom_chrome") {
+        if (
+          matched &&
+          (defaults.material === "custom_chrome" || defaults.material === "glossy_plastic")
+        ) {
           defaults.custom_color = hexToRgb(matched);
         }
         engineRef.current = engine;
@@ -187,7 +190,7 @@ export default function App() {
       setDominantColor(matched);
       if (matched) {
         setConfig((prev) =>
-          prev && prev.material === "custom_chrome"
+          prev && (prev.material === "custom_chrome" || prev.material === "glossy_plastic")
             ? { ...prev, custom_color: hexToRgb(matched) }
             : prev
         );
@@ -473,7 +476,10 @@ export default function App() {
                   value={config.material}
                   matchColor={dominantColor ?? rgbToHex(config.custom_color)}
                   onChange={(material) => {
-                    if (material === "custom_chrome" && dominantColor) {
+                    if (
+                      (material === "custom_chrome" || material === "glossy_plastic") &&
+                      dominantColor
+                    ) {
                       setConfig({
                         ...config,
                         material,
@@ -485,9 +491,9 @@ export default function App() {
                   }}
                 />
 
-                {config.material === "custom_chrome" && (
+                {(config.material === "custom_chrome" || config.material === "glossy_plastic") && (
                   <label className="inline-pair custom-color-control">
-                    <span>Custom color</span>
+                    <span>{config.material === "glossy_plastic" ? "Plastic color" : "Custom color"}</span>
                     <input
                       type="color"
                       className="color-input"
@@ -513,12 +519,14 @@ export default function App() {
                 />
                 <SliderControl
                   label="Glossiness"
-                  value={config.roughness}
-                  min={0.04}
-                  max={0.45}
+                  value={1 - config.roughness}
+                  min={0.55}
+                  max={0.96}
                   step={0.01}
-                  formatValue={(value) => `${Math.round((1 - value) * 100)}%`}
-                  onChange={(roughness) => setConfig({ ...config, roughness })}
+                  formatValue={(value) => `${Math.round(value * 100)}%`}
+                  onChange={(glossiness) =>
+                    setConfig({ ...config, roughness: 1 - glossiness })
+                  }
                 />
                 <SliderControl
                   label="Extrusion depth"
