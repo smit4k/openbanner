@@ -397,6 +397,28 @@ label.file-btn:focus-within {
   gap: 8px;
 }
 
+.material-selection {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 18px;
+}
+
+.material-selection-name {
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.material-default-badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
 .material-swatch-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -443,15 +465,23 @@ label.file-btn:focus-within {
 }
 
 .material-swatch-plastic {
-  background: linear-gradient(
-    125deg,
-    oklch(0.42 0.15 38),
-    oklch(0.77 0.17 43) 22%,
-    oklch(0.55 0.18 36) 40%,
-    oklch(0.88 0.13 48) 54%,
-    oklch(0.48 0.16 34) 73%,
-    oklch(0.73 0.16 42)
-  );
+  background:
+    radial-gradient(
+      ellipse 75% 38% at 27% 18%,
+      oklch(0.97 0.03 75 / 0.95),
+      transparent 65%
+    ),
+    radial-gradient(
+      ellipse 70% 50% at 77% 86%,
+      oklch(0.39 0.13 31 / 0.75),
+      transparent 75%
+    ),
+    linear-gradient(
+      145deg,
+      oklch(0.78 0.18 49),
+      oklch(0.64 0.2 39) 54%,
+      oklch(0.51 0.18 30)
+    );
 }
 
 .material-swatch-gold {
