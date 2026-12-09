@@ -165,7 +165,7 @@ pub fn render_logo_3d(
                         let p = (wp0 * b0 + wp1 * b1 + wp2 * b2) * w_rec;
                         let n = ((wn0 * b0 + wn1 * b1 + wn2 * b2) * w_rec).normalize_or_zero();
 
-                        let shaded = shade_chrome_pbr(
+                        let shaded = shade_material_pbr(
                             p,
                             n,
                             cam_pos,
@@ -213,6 +213,18 @@ pub fn render_logo_3d(
 fn resolve_material(config: &RenderConfig) -> MaterialParams {
     let r = config.roughness.clamp(0.03, 0.75);
     match config.material {
+        MaterialPreset::GlossyPlastic => {
+            let linear = Vec3::new(
+                srgb_to_linear(config.custom_color[0]),
+                srgb_to_linear(config.custom_color[1]),
+                srgb_to_linear(config.custom_color[2]),
+            );
+            MaterialParams {
+                base_color: linear,
+                metallic: 0.0,
+                roughness: r,
+            }
+        }
         MaterialPreset::LiquidChrome => MaterialParams {
             base_color: Vec3::new(0.91, 0.94, 0.98),
             metallic: 1.0,
@@ -257,7 +269,7 @@ fn compute_light_dirs(lighting: &LightingConfig) -> (Vec3, Vec3) {
     (key, rim)
 }
 
-fn shade_chrome_pbr(
+fn shade_material_pbr(
     world_pos: Vec3,
     normal: Vec3,
     cam_pos: Vec3,
@@ -278,7 +290,11 @@ fn shade_chrome_pbr(
     let fresnel = f0 + (Vec3::ONE - f0) * (1.0 - n_dot_v).powi(5);
 
     let env_rot = lighting.env_rotation_deg.to_radians();
-    let env_spec = sample_studio_env(refl, mat.roughness, env_rot) * lighting.env_intensity;
+    let env_spec = if mat.metallic < 0.5 {
+        sample_plastic_env(refl, mat.roughness, env_rot)
+    } else {
+        sample_studio_env(refl, mat.roughness, env_rot)
+    } * lighting.env_intensity;
     let env_diff = sample_studio_env(n, 0.85, env_rot) * lighting.env_intensity;
 
     let diffuse_tint = mat.base_color * (1.0 - mat.metallic);
@@ -366,6 +382,23 @@ fn sample_studio_env(dir: Vec3, roughness: f32, env_rot_rad: f32) -> Vec3 {
     env += Vec3::new(1.30, 1.02, 0.78) * softbox3 * (1.0 - roughness * 0.5);
 
     env
+}
+
+fn sample_plastic_env(dir: Vec3, roughness: f32, env_rot_rad: f32) -> Vec3 {
+    let (s, c) = env_rot_rad.sin_cos();
+    let d = Vec3::new(dir.x * c - dir.z * s, dir.y, dir.x * s + dir.z * c);
+    let blur = roughness.clamp(0.03, 0.9) * 0.45;
+
+    let frontal_softbox = smoothstep(0.68 - blur, 0.86 + blur, d.z);
+    let overhead_softbox = smoothstep(0.16 - blur, 0.38 + blur, d.y)
+        * (1.0 - smoothstep(0.58 - blur, 0.78 + blur, d.y));
+    let side_softbox = smoothstep(0.68 - blur, 0.88 + blur, d.x.abs());
+    let sharpness = 1.0 - roughness.clamp(0.03, 0.9) * 0.45;
+
+    Vec3::splat(0.06)
+        + Vec3::new(7.8, 7.7, 7.5) * frontal_softbox * sharpness
+        + Vec3::new(3.2, 3.35, 3.5) * overhead_softbox * sharpness
+        + Vec3::new(2.1, 2.3, 2.6) * side_softbox * sharpness
 }
 
 fn apply_bloom(buf: &mut [[f32; 4]], width: u32, height: u32, intensity: f32) {
@@ -502,5 +535,65 @@ fn srgb_to_linear(c: u8) -> f32 {
         s / 12.92
     } else {
         ((s + 0.055) / 1.055).powf(2.4)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn glossy_plastic_uses_logo_color_and_dielectric_highlights() {
+        let config = RenderConfig {
+            material: MaterialPreset::GlossyPlastic,
+            custom_color: [255, 64, 0],
+            roughness: 0.12,
+            ..RenderConfig::default()
+        };
+
+        let material = resolve_material(&config);
+
+        assert_eq!(
+            material.base_color,
+            Vec3::new(1.0, srgb_to_linear(64), 0.0)
+        );
+        assert_eq!(material.metallic, 0.0);
+        assert_eq!(material.roughness, 0.12);
+    }
+
+    #[test]
+    fn default_plastic_lighting_preserves_color_without_clipping() {
+        let config = RenderConfig {
+            material: MaterialPreset::GlossyPlastic,
+            custom_color: [220, 150, 130],
+            ..RenderConfig::default()
+        };
+        let material = resolve_material(&config);
+        let (key_dir, rim_dir) = compute_light_dirs(&config.lighting);
+        let shaded = shade_material_pbr(
+            Vec3::ZERO,
+            Vec3::Z,
+            Vec3::new(0.0, 0.0, 4.1),
+            &material,
+            &config.lighting,
+            key_dir,
+            rim_dir,
+        );
+        let mapped = Vec3::new(
+            aces_filmic(shaded.x),
+            aces_filmic(shaded.y),
+            aces_filmic(shaded.z),
+        );
+
+        assert!(mapped.x > mapped.y * 1.2);
+        assert!(mapped.max_element() < 0.9);
+    }
+
+    #[test]
+    fn glossy_plastic_studio_light_has_a_clear_frontal_softbox() {
+        let front_reflection = sample_plastic_env(Vec3::Z, 0.12, 0.0);
+        let side_reflection = sample_plastic_env(Vec3::X, 0.12, 0.0);
+
+        assert!(front_reflection.max_element() > side_reflection.max_element() * 2.0);
     }
 }

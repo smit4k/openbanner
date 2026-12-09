@@ -4,8 +4,10 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "snake_case")]
 pub enum MaterialPreset {
-    /// Single-color liquid chrome tinted by `custom_color` (auto-matched to logo by default).
+    /// Glossy colored plastic with soft, restrained specular highlights.
     #[default]
+    GlossyPlastic,
+    /// Single-color liquid chrome tinted by `custom_color` (auto-matched to logo by default).
     CustomChrome,
     /// Mirror-finish silver liquid chrome.
     LiquidChrome,
@@ -74,15 +76,15 @@ pub struct LightingConfig {
 impl Default for LightingConfig {
     fn default() -> Self {
         Self {
-            azimuth_deg: 32.0,
-            elevation_deg: 38.0,
-            key_intensity: 1.45,
-            key_color: [1.0, 0.99, 0.97],
-            rim_intensity: 1.15,
-            rim_color: [0.74, 0.88, 1.0],
-            env_intensity: 1.7,
+            azimuth_deg: -28.0,
+            elevation_deg: 32.0,
+            key_intensity: 1.0,
+            key_color: [1.0, 0.96, 0.91],
+            rim_intensity: 0.4,
+            rim_color: [1.0, 0.84, 0.72],
+            env_intensity: 0.30,
             env_rotation_deg: 18.0,
-            bloom_enabled: true,
+            bloom_enabled: false,
             bloom_intensity: 0.42,
         }
     }
@@ -202,7 +204,7 @@ impl Default for BackgroundConfig {
 pub struct RenderConfig {
     /// Material preset for the 3D logo.
     pub material: MaterialPreset,
-    /// Custom sRGB color `[r, g, b]` used when `material == MaterialPreset::CustomChrome`.
+    /// Custom sRGB color `[r, g, b]` used by glossy plastic and custom chrome.
     pub custom_color: [u8; 3],
     /// Surface roughness in `[0.02, 0.8]` (lower = sharper mirror chrome).
     pub roughness: f32,
@@ -225,9 +227,9 @@ pub struct RenderConfig {
 impl Default for RenderConfig {
     fn default() -> Self {
         Self {
-            material: MaterialPreset::CustomChrome,
+            material: MaterialPreset::GlossyPlastic,
             custom_color: [220, 232, 248],
-            roughness: 0.055,
+            roughness: 0.10,
             logo_scale: 0.68,
             supersample: 1,
             extrusion: ExtrusionConfig::default(),

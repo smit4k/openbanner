@@ -1,4 +1,5 @@
 export type MaterialPreset =
+  | "glossy_plastic"
   | "liquid_chrome"
   | "gold"
   | "rose_gold"

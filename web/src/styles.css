@@ -399,7 +399,7 @@ label.file-btn:focus-within {
 
 .material-swatch-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -439,6 +439,18 @@ label.file-btn:focus-within {
     oklch(0.97 0.003 250) 52%,
     oklch(0.46 0.009 250) 69%,
     oklch(0.83 0.007 250)
+  );
+}
+
+.material-swatch-plastic {
+  background: linear-gradient(
+    125deg,
+    oklch(0.42 0.15 38),
+    oklch(0.77 0.17 43) 22%,
+    oklch(0.55 0.18 36) 40%,
+    oklch(0.88 0.13 48) 54%,
+    oklch(0.48 0.16 34) 73%,
+    oklch(0.73 0.16 42)
   );
 }
 
