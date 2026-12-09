@@ -1,0 +1,7 @@
+/target
+/web/node_modules
+/web/dist
+/crates/openbanner-wasm/pkg
+.DS_Store
+*.mp4
+*.gif
