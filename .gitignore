@@ -6,3 +6,4 @@
 *.mp4
 *.gif
 !static/*.mp4
+!static/*.gif

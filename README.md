@@ -6,12 +6,12 @@ Free, open-source 3D spinning liquid-chrome logo & TikTok banner generator built
 
 <table>
   <tr>
-    <td align="center"><video src="https://raw.githubusercontent.com/smit4k/openbanner/main/static/half-life.mp4" width="320" autoplay loop muted playsinline></video><br />Half-Life</td>
-    <td align="center"><video src="https://raw.githubusercontent.com/smit4k/openbanner/main/static/nvidia.mp4" width="320" autoplay loop muted playsinline></video><br />NVIDIA</td>
+    <td align="center"><img src="static/half-life.gif" width="320" alt="Half-Life"><br />Half-Life</td>
+    <td align="center"><img src="static/nvidia.gif" width="320" alt="NVIDIA"><br />NVIDIA</td>
   </tr>
   <tr>
-    <td align="center"><video src="https://raw.githubusercontent.com/smit4k/openbanner/main/static/claude-code.mp4" width="320" autoplay loop muted playsinline></video><br />Claude Code</td>
-    <td align="center"><video src="https://raw.githubusercontent.com/smit4k/openbanner/main/static/obsidian.mp4" width="320" autoplay loop muted playsinline></video><br />Obsidian</td>
+    <td align="center"><img src="static/claude-code.gif" width="320" alt="Claude Code"><br />Claude Code</td>
+    <td align="center"><img src="static/obsidian.gif" width="320" alt="Obsidian"><br />Obsidian</td>
   </tr>
 </table>
 
